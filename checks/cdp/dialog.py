@@ -1,10 +1,10 @@
 """Expanded dialog from the compact card: close button at the top left of the title row (beta.3, like HA more-info), little space
 above the dial, and the whole content (timer open; Advanced) reachable by scrolling.
 
-python dialog.py [out-dir]   Phones 360x800, 384x854 (Galaxy S21 Ultra), 412x915 and a short
-360x640 (forces scrolling), light and dark. With the timer open: either everything fits,
-or a swipe starting on an arc track scrolls the dialog. Advanced: header clear of the X,
-swipe-scrollable to the end.
+python dialog.py [out-dir]   Phone viewports 360x800, 384x854, 412x915 (common Android
+sizes) and a short 360x640 (forces scrolling), light and dark. With the timer open: either
+everything fits, or a swipe starting on an arc track scrolls the dialog. Advanced: header
+clear of the X, swipe-scrollable to the end.
 Uses the compact Practice card on the Full view and turns its timer on (restored).
 """
 

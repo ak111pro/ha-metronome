@@ -17,8 +17,7 @@ the foreground device (Web Audio), not on the server.
 **Requirements:** Home Assistant **2026.10.1** or newer.
 
 **Tested on** Home Assistant 2026.10.1 (test suite) and 2026.10.2 and later (live), with the Companion
-app on an Android phone (Samsung Galaxy S21 Ultra), an iPhone 14 (iOS 27.0.1) and an iPad Pro
-(iPadOS 26.7.1), plus desktop Chromium. Details in [TESTING.md](https://github.com/ak111pro/ha-metronome/blob/main/docs/TESTING.md). Please
+app on Android and iOS phones and an iPad, plus desktop Chromium. Details in [TESTING.md](https://github.com/ak111pro/ha-metronome/blob/main/docs/TESTING.md). Please
 report issues on GitHub.
 
 ## Screenshots
@@ -215,9 +214,9 @@ Vibration is off by default and is a local, per-page setting (Advanced → Hapti
 app's haptic types (light, medium, heavy, success, warning, failure, selection) on each press. Haptics run on their own
 clock: they continue when the system pauses the sound (see below).
 
-**iPhone:** the app's haptics follow iOS's own haptic settings. If nothing vibrates (Test vibration included), open iOS Settings → Sounds & Haptics and turn on haptic feedback (System Haptics; on the tested iPhone 14 with iOS 27, enabling keyboard haptic feedback there made it work). The iPad has no haptic engine.
+**iPhone:** the app's haptics follow iOS's own haptic settings. If nothing vibrates (Test vibration included), open iOS Settings → Sounds & Haptics and turn on haptic feedback (System Haptics; on the tested iPhone with iOS 27, enabling keyboard haptic feedback there made it work). The iPad has no haptic engine.
 
-A phone in silent/mute/vibrate-off sound mode (for example Samsung's "Mute" mode) can suppress app vibration entirely; the card says so under Haptics. There is no intensity control.
+A phone in silent/mute/vibrate-off sound mode (for example a system "Mute" mode) can suppress app vibration entirely; the card says so under Haptics. There is no intensity control.
 
 ## Loudness
 
@@ -231,7 +230,7 @@ sums above −1 dBFS. `checks/check_frontend.mjs` asserts this from the constant
 ## iPhone and iPad (audio session)
 
 iOS plays Web Audio in the Companion app with the "ambient" audio session by default, which
-the **ring/silent switch mutes** (confirmed on an iPhone 14; the iPad has no switch). The page
+the **ring/silent switch mutes** (confirmed on an iPhone; the iPad has no switch). The page
 that becomes the output therefore sets `navigator.audioSession.type = "playback"` (WebKit
 Audio Session API, iOS 17+) inside the tap, like a music app: the metronome sounds with the
 switch on silent, and **other apps' audio (Spotify, YouTube) pauses while it is the output**.

@@ -84,8 +84,8 @@ No code changes since 0.1.0-beta.1.
 
 ## 0.1.0-beta.1 (2026-10-21)
 
-First public version (pre-release). Tested on Android (Galaxy S21 Ultra), iPhone 14 (iOS 27)
-and iPad Pro (iPadOS 26) in the Companion app, HA 2026.10.1/2026.10.2.
+First public version (pre-release). Tested on an Android phone, an iPhone (iOS 27)
+and an iPad (iPadOS 26) in the Companion app, HA 2026.10.1/2026.10.2.
 
 ### Highlights since the first alpha
 
@@ -137,7 +137,7 @@ From the alpha.7 iOS re-test (silent switch, volume and Tile play confirmed fixe
 
 ## 0.1.0-alpha.7
 
-From the first iPhone 14 / iPad Pro test (Companion app).
+From the first iPhone / iPad test (Companion app).
 
 ### Fixed
 
@@ -236,7 +236,7 @@ Second pass after the owner's Android re-test of alpha.2 (which confirmed the al
 
 ## 0.1.0-alpha.2
 
-Fixes from the owner's first phone test (Samsung Galaxy S21 Ultra, Android, HA Companion app).
+Fixes from the owner's first phone test (Android phone, HA Companion app).
 
 ### Fixed
 
@@ -263,7 +263,7 @@ Fixes from the owner's first phone test (Samsung Galaxy S21 Ultra, Android, HA C
 - iOS Companion app haptics through HA's frontend `haptic` event (light/medium/heavy) where
   `navigator.vibrate` is missing; `navigator.vibrate` (20/40/70 ms) stays primary elsewhere.
   Hint that silent/mute mode can turn vibration off (the Android "no vibration" report was
-  the phone's Samsung "Mute" mode).
+  the phone's system "Mute" mode).
 - Brand icon (white `mdi:metronome` on a teal tile).
 - `checks/cdp/`: Chrome DevTools scripts for a test HA instance (touch drag, BPM input,
   output readiness, layout, haptics, count-in colours).
