@@ -3,7 +3,8 @@
 Not part of CI. Needs a running Home Assistant with the integration, a dashboard at
 METRONOME_URL (default /metronome-test/full) and a headless Chromium started with
 --remote-debugging-port=9333. Set METRONOME_HA (default http://localhost:8124) and
-METRONOME_TOKEN_FILE (a file holding a long-lived access token; never commit it).
+METRONOME_TOKEN_FILE (default test-instance.tok in the working directory: a file holding a
+long-lived access token of the test instance; *.tok is git-ignored, never commit it).
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import os
 import aiohttp
 
 HA = os.environ.get("METRONOME_HA", "http://localhost:8124")
-TOKEN_FILE = os.environ.get("METRONOME_TOKEN_FILE", "ha-dev.tok")
+TOKEN_FILE = os.environ.get("METRONOME_TOKEN_FILE", "test-instance.tok")
 PORT = int(os.environ.get("METRONOME_CDP_PORT", "9333"))
 DASHBOARD = os.environ.get("METRONOME_URL", "/metronome-test/full")
 

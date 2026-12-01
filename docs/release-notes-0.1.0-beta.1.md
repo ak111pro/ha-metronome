@@ -33,8 +33,8 @@ licence. Requires Home Assistant **2026.10.1** or newer.
 
 ## Tested on
 
-Home Assistant 2026.10.1 (test suite) and 2026.10.2 (live); Companion app on a Samsung Galaxy
-S21 Ultra (Android), iPhone 14 (iOS 27.0.1) and iPad Pro (iPadOS 26.7.1); desktop Chromium.
+Home Assistant 2026.10.1 (test suite) and 2026.10.2 (live); Companion app on Android and iOS
+phones (iOS 27) and an iPad (iPadOS 26); desktop Chromium.
 
 ## Known limits
 

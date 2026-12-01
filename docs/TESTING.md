@@ -20,12 +20,12 @@ the test page ~40 s after the first load in a fresh profile (now disabled in the
 | Live HA instance (websocket, REST, restart) | **Verified** on a test HA instance (HA 2026.10.2) |
 | Card in a real browser | **Rendered and driven** in headless Chromium 155 (no audible output) |
 | Android Companion app | **Phone tests** (Android phone, 2026-10-20): alpha.1 audio and vibration work (vibration needs the phone out of the system "Mute" mode); alpha.2 re-test confirmed its fixes and asked for the changes in alpha.3 (below); alpha.3/alpha.4 re-test passed except the requests done in alpha.5 (below); alpha.5 re-test: Tile play and compact card OK, three requests done in alpha.6 (below); alpha.6 onwards: all passed (alpha.9 final) |
-| iOS Companion app | **First test** (iPhone with iOS 27.0.1, iPad with iPadOS 26.7.1): iPad sound OK, volume not draggable; iPhone silent (silent switch, confirmed), no haptics, double volume handle — alpha.7 re-test: silent switch, volume, Tile play fixed; haptics still silent on the iPhone (card sends the same external-bus message as HA, cause on the device/app side, under investigation); recovery after YouTube and Diagnostics fixed in alpha.8; **alpha.8/alpha.9: all passed** (see "iOS results") |
+| iOS Companion app | **First test** (iPhone with iOS 27, iPad with iPadOS 26): iPad sound OK, volume not draggable; iPhone silent (silent switch, confirmed), no haptics, double volume handle — alpha.7 re-test: silent switch, volume, Tile play fixed; haptics still silent on the iPhone (card sends the same external-bus message as HA, cause on the device/app side, under investigation); recovery after YouTube and Diagnostics fixed in alpha.8; **alpha.8/alpha.9: all passed** (see "iOS results") |
 | Audio timing, accessibility | **Not tested** — needs real devices |
 
 ### iOS results (summary)
 
-| Item | iPhone (iOS 27.0.1) | iPad (iPadOS 26.7.1) |
+| Item | iPhone (iOS 27) | iPad (iPadOS 26) |
 | --- | --- | --- |
 | Sound | Works, also with the ring/silent switch on ("playback" audio session, alpha.7) | Works |
 | Haptics | Work through the Companion app once iOS haptic feedback is enabled (Settings → Sounds & Haptics) | No haptic engine (expected) |
@@ -165,7 +165,8 @@ anonymous websocket transport (rejected by HA itself before any metronome code r
 
 Chrome DevTools scripts that drive the real card in headless Chromium against a running test
 HA instance. Start `chromium --headless=new --remote-debugging-port=9333 --mute-audio`, then
-`METRONOME_TOKEN_FILE=<token file> python checks/cdp/<script>.py` (needs `aiohttp`). They
+`METRONOME_TOKEN_FILE=<token file> python checks/cdp/<script>.py` (needs `aiohttp`; without
+the variable the token is read from `test-instance.tok`). They
 bypass HA's service worker and the HTTP cache. Results for alpha.2 (Chromium 155, 360 px),
 re-run for alpha.3 where noted:
 
