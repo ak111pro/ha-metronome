@@ -28,7 +28,7 @@ async def test_subscribe_sends_snapshot(hass: HomeAssistant, loaded, ws_factory)
     assert snapshot["state"] == "idle"
     assert snapshot["settings"]["bpm"] == 120
     assert snapshot["output_ready"] is False
-    assert snapshot["output_user"] is None
+    assert "output_user" not in snapshot
     assert snapshot["is_owner"] is False
     assert {"instance_id", "sequence", "server_time", "revision", "session_id"} <= set(snapshot)
 
@@ -271,10 +271,10 @@ async def test_ordinary_user_can_play(
     assert (await ws.ok("stop", sub))["state"] == "idle"
 
 
-async def test_output_user_names_the_owner(
-    hass: HomeAssistant, loaded, ws_factory, hass_user_access_token, hass_admin_user
+async def test_output_owner_is_not_named(
+    hass: HomeAssistant, loaded, ws_factory, hass_user_access_token
 ) -> None:
-    """Other pages see whose page holds the output; it clears on release/disconnect."""
+    """Other pages see that another page holds the output, not which user it belongs to."""
     admin = await ws_factory()
     ordinary = await ws_factory(hass_user_access_token)
     sub_a, _ = await admin.subscribe()
@@ -283,20 +283,18 @@ async def test_output_user_names_the_owner(
 
     claimed = await ordinary.ok("claim", sub_o)
     assert claimed["is_owner"] is True
-    assert claimed["output_user"] == "Ordinary"
     seen = (await admin.drain(sub_a))[-1]
     assert seen["output_ready"] is True
     assert seen["is_owner"] is False
-    assert seen["output_user"] == "Ordinary"
-    # Not exposed as an entity attribute (it is a per-page detail for the card).
-    assert "output_user" not in hass.states.get(PLAYER).attributes
+    assert "Ordinary" not in str(seen)
+    assert "Ordinary" not in str(hass.states.get(PLAYER).attributes)
 
     # Hand-off while idle: the admin's page takes over.
     moved = await admin.ok("claim", sub_a)
-    assert moved["output_user"] == hass_admin_user.name
+    assert moved["is_owner"] is True
+    assert (await ordinary.drain(sub_o))[-1]["is_owner"] is False
     released = await admin.ok("release", sub_a)
     assert released["output_ready"] is False
-    assert released["output_user"] is None
 
 
 async def test_two_instances_have_separate_owners(hass: HomeAssistant, loaded, ws_factory) -> None:

@@ -1,0 +1,43 @@
+{
+  "entity": {
+    "event": {
+      "session": {
+        "default": "mdi:metronome"
+      }
+    },
+    "media_player": {
+      "player": {
+        "default": "mdi:metronome"
+      }
+    },
+    "number": {
+      "bpm": {
+        "default": "mdi:metronome"
+      },
+      "duration": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "select": {
+      "count_in": {
+        "default": "mdi:music-note"
+      },
+      "signature": {
+        "default": "mdi:music-note"
+      }
+    },
+    "sensor": {
+      "finish": {
+        "default": "mdi:clock-end"
+      }
+    },
+    "switch": {
+      "accent": {
+        "default": "mdi:waveform"
+      },
+      "timer_enabled": {
+        "default": "mdi:timer-outline"
+      }
+    }
+  }
+}

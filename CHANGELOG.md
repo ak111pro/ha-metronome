@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.2 (2026-12-01)
+
+Review cleanup. Entity ids, unique ids and select option values are unchanged.
+
+### Changed
+
+- Entity names come from translations (`strings.json` / `translations/en.json`) and icons from
+  `icons.json` instead of being hard-coded. The English names are the same as before.
+- The device is a service device (`entry_type: service`, matching `integration_type`).
+- Advanced → Output shows *Another device* without the HA user's name: the websocket snapshot
+  no longer carries `output_user`, so other users of the instance do not see whose page plays.
+
+### Fixed
+
+- A page's gesture record (`metronome/arm`) is dropped when its websocket connection closes,
+  instead of keeping the closed connection referenced until the next gesture.
+
+### Docs
+
+- TESTING.md describes the test setup generically; the internal alpha.1 handoff note
+  (`docs/HANDOFF.md`) was removed.
+
 ## 0.1.1 (2026-11-02)
 
 Metronome is now in the HACS default list. The README's install section leads with searching for
