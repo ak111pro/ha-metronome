@@ -7,6 +7,8 @@ import pytest
 from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from .conftest import PLAYER
 
@@ -67,6 +69,27 @@ async def test_initial_states(hass: HomeAssistant, loaded) -> None:
     finish = hass.states.get("sensor.metronome_expected_finish")
     assert finish.state == "unknown"
     assert finish.attributes["device_class"] == "timestamp"
+
+
+async def test_translated_names_and_service_device(hass: HomeAssistant, loaded) -> None:
+    """Names come from strings.json (same English names and entity ids as before 0.1.2)."""
+    names = {
+        "number.metronome_tempo": "Metronome Tempo",
+        "number.metronome_timer_duration": "Metronome Timer duration",
+        "select.metronome_time_signature": "Metronome Time signature",
+        "select.metronome_count_in": "Metronome Count-in",
+        "switch.metronome_timer": "Metronome Timer",
+        "switch.metronome_accent_first_beat": "Metronome Accent first beat",
+        "event.metronome_session": "Metronome Session",
+        "sensor.metronome_expected_finish": "Metronome Expected finish",
+    }
+    for entity_id, name in names.items():
+        assert hass.states.get(entity_id).attributes["friendly_name"] == name
+    entry = er.async_get(hass).async_get("number.metronome_tempo")
+    assert entry.unique_id == f"{loaded.entry_id}_bpm"
+    assert entry.translation_key == "bpm"
+    device = dr.async_get(hass).async_get(entry.device_id)
+    assert device.entry_type is dr.DeviceEntryType.SERVICE
 
 
 async def test_native_setters(hass: HomeAssistant, loaded) -> None:

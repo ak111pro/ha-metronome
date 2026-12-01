@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/ak111pro/ha-metronome?include_prereleases)](https://github.com/ak111pro/ha-metronome/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/ak111pro/ha-metronome/blob/main/LICENSE)
 
-**0.1.1 · AI-assisted (built with Codex and Claude) · MIT licence**
+**0.1.2 · AI-assisted (built with Codex and Claude) · MIT licence**
 
 A custom integration and dashboard card that play a metronome on the phone or browser you are
 holding. Home Assistant keeps the shared settings and session; the clicks are synthesized on
@@ -78,7 +78,7 @@ add the resource and logs the URL instead. Add it yourself as a JavaScript modul
 ```yaml
 lovelace:
   resources:
-    - url: /metronome/metronome-card.js?v=0.1.1
+    - url: /metronome/metronome-card.js?v=0.1.2
       type: module
 ```
 
@@ -121,9 +121,8 @@ have no gesture and use the selected device. The AudioContext is suspended again
 after the last tap unless this page is the selected output.
 
 **Advanced → Output** shows where the sound comes from: *This device* (this page plays),
-*Another device (name)* (another page holds the output; the name is the HA user logged in
-there, sent by the integration as `output_user` to the card only, not as an entity
-attribute), or *No device selected*. **Play on this device** selects this page without
+*Another device* (another page holds the output; which HA user is logged in there is not
+shared with other users), or *No device selected*. **Play on this device** selects this page without
 starting, with the same rule as Start: only while the session is idle (stop it first to move
 playback). There is no speaker picker; output is always a page's own audio. The card title
 has no device line; the compact card adds "on another device" to its state while a session

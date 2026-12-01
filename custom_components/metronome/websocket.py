@@ -103,13 +103,24 @@ def control(hass, connection, msg):
 def arm(hass, connection, msg):
     """A user gesture on this page (sent by the card module in the capture phase, so it
     arrives before the Tile's own media_play on the same connection). Fire and forget:
-    remembered for ARM_SECONDS, keyed by connection; stale entries are pruned here."""
+    remembered for ARM_SECONDS, keyed by connection; stale entries are pruned here, and a
+    connection's entry is dropped when it closes so no closed connection is kept alive."""
     armed = hass.data.setdefault(ARMED, {})
     now = monotonic()
-    for key, (_, at) in tuple(armed.items()):
+    for stale, (_, at) in tuple(armed.items()):
         if now - at > ARM_SECONDS * 4:
+            del armed[stale]
+    key = id(connection)
+    armed[key] = (connection, now)
+
+    @callback
+    def forget():
+        if armed.get(key, (None,))[0] is connection:
             del armed[key]
-    armed[id(connection)] = (connection, now)
+
+    # HA calls every entry of connection.subscriptions on close. A fixed (non-int) key, so
+    # repeated arms replace one entry and no client message id can collide with it.
+    connection.subscriptions[ARMED] = forget
     connection.send_result(msg["id"])
 
 

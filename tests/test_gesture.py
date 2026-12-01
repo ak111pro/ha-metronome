@@ -8,6 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
+from custom_components.metronome.const import ARMED
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
@@ -143,3 +144,19 @@ async def test_gesture_needs_a_subscription_for_that_instance(
     msg = await play(page)
     assert not msg["success"]
     assert hass.states.get(PLAYER).state == "idle"
+
+
+async def test_closed_connection_is_not_kept_armed(hass: HomeAssistant, loaded, ws_factory) -> None:
+    """A page that armed and then closed leaves no reference behind until the next arm."""
+    page = await ws_factory()
+    other = await ws_factory()
+    await arm(page)
+    await arm(other)
+    await arm(page)  # re-arming the same connection keeps a single close handler
+    assert len(hass.data[ARMED]) == 2
+    await page.client.close()
+    await hass.async_block_till_done()
+    assert len(hass.data[ARMED]) == 1
+    await other.client.close()
+    await hass.async_block_till_done()
+    assert hass.data[ARMED] == {}

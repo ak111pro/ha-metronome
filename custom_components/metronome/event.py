@@ -14,7 +14,7 @@ class MetronomeEvent(MetronomeEntity, EventEntity):
     _attr_event_types = EVENT_TYPES
 
     def __init__(self, coordinator):
-        super().__init__(coordinator, "session", "Session", "mdi:metronome")
+        super().__init__(coordinator, "session")
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()

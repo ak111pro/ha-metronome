@@ -1,7 +1,7 @@
-import {getPlayer} from "./player.js?v=0.1.1";
-import {styles} from "./styles.js?v=0.1.1";
+import {getPlayer} from "./player.js?v=0.1.2";
+import {styles} from "./styles.js?v=0.1.2";
 import {DEFAULT_CONFIG, COLOR_KEYS, METERS, escapeHTML as esc, clamp, tempo, remaining, splitTime,
-  timeText, arc, point, dialFraction, beatPosition, hapticMode, validColor} from "./shared.js?v=0.1.1";
+  timeText, arc, point, dialFraction, beatPosition, hapticMode, validColor} from "./shared.js?v=0.1.2";
 
 const icon = name => `<ha-icon icon="mdi:${name}" aria-hidden="true"></ha-icon>`;
 const button = (action, label, glyph, cls = "control") =>
@@ -25,7 +25,7 @@ const transport = (advanced = false) => `<div class="transport" role="group" ari
 
 export class MetronomeCard extends HTMLElement {
   static async getConfigElement() {
-    await import("./editor.js?v=0.1.1");
+    await import("./editor.js?v=0.1.2");
     return document.createElement("metronome-card-editor");
   }
   static getStubConfig(hass) {
@@ -524,7 +524,7 @@ export class MetronomeCard extends HTMLElement {
     // Output: which page plays; "Play on this device" selects this page (only while idle,
     // like Start). There is no speaker picker: output is always a page's own audio.
     this.$(".output-device").textContent = state.is_owner ? "This device"
-      : state.output_ready ? `Another device${state.output_user ? ` (${state.output_user})` : ""}` : "No device selected";
+      : state.output_ready ? "Another device" : "No device selected";
     const claim = this.$(".output-claim");
     claim.hidden = state.is_owner;
     claim.disabled = locked;

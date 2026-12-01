@@ -9,16 +9,16 @@ from .entity import MetronomeEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(
         [
-            MetronomeSelect(entry.runtime_data, "signature", "Time signature", list(SIGNATURES)),
-            MetronomeSelect(entry.runtime_data, "count_in", "Count-in", ["Off", "1 bar", "2 bars"]),
+            MetronomeSelect(entry.runtime_data, "signature", list(SIGNATURES)),
+            # The options are the stored states (used by automations), so they stay as they are.
+            MetronomeSelect(entry.runtime_data, "count_in", ["Off", "1 bar", "2 bars"]),
         ]
     )
 
 
 class MetronomeSelect(MetronomeEntity, SelectEntity):
-    def __init__(self, coordinator, key, name, options):
-        super().__init__(coordinator, key, name, "mdi:music-note")
-        self.key = key
+    def __init__(self, coordinator, key, options):
+        super().__init__(coordinator, key)
         self._attr_options = options
 
     @property

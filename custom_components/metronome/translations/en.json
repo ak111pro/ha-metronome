@@ -7,5 +7,21 @@
       "data": {"name": "Name"}
     }},
     "error": {"name_required": "Enter a name"}
+  },
+  "entity": {
+    "event": {"session": {"name": "Session"}},
+    "number": {
+      "bpm": {"name": "Tempo"},
+      "duration": {"name": "Timer duration"}
+    },
+    "select": {
+      "count_in": {"name": "Count-in"},
+      "signature": {"name": "Time signature"}
+    },
+    "sensor": {"finish": {"name": "Expected finish"}},
+    "switch": {
+      "accent": {"name": "Accent first beat"},
+      "timer_enabled": {"name": "Timer"}
+    }
   }
 }

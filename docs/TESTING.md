@@ -1,9 +1,9 @@
 # Validation record and next-stage test plan
 
-## Browser suite on beta.9 (2026-10-28, ha-dev on the current stable HA image)
+## Browser suite on beta.9 (2026-10-28, a test HA instance on the current stable HA image)
 
 All 19 scripts in `checks/cdp` pass in headless Chromium 155 at phone widths, including the new
-`beta_items.py` for the beta.3–beta.9 changes that had only been checked on the owner's phone
+`beta_items.py` for the beta.3–beta.9 changes that had only been checked on an Android phone
 (compact timer bar, tap highlight, BPM in the header without -1/+1, quiet connection notices,
 close button at the top left). Found and fixed on the way: the expanded dialog opened 8 px
 scrolled on a 360×640 phone with the timer open. Harness fixes: HA's service worker reloaded
@@ -17,15 +17,15 @@ the test page ~40 s after the first load in a fresh profile (now disabled in the
 | Backend in HA (pytest) | **Verified**: 82 tests, HA 2026.10.1 harness |
 | hassfest 2026.10.1 | **Passes** without warnings (run locally) |
 | HACS action | Not run yet (runs in CI once the repository is public) |
-| Live HA instance (websocket, REST, restart) | **Verified** on the ha-dev test instance (HA 2026.10.2) |
+| Live HA instance (websocket, REST, restart) | **Verified** on a test HA instance (HA 2026.10.2) |
 | Card in a real browser | **Rendered and driven** in headless Chromium 155 (no audible output) |
-| Android Companion app | **Owner tests** (Galaxy S21 Ultra, 2026-10-20): alpha.1 audio and vibration work (vibration needs the phone out of Samsung "Mute" mode); alpha.2 re-test confirmed its fixes and asked for the changes in alpha.3 (below); alpha.3/alpha.4 re-test passed except the requests done in alpha.5 (below); alpha.5 re-test: Tile play and compact card OK, three requests done in alpha.6 (below); alpha.6 onwards: all passed (alpha.9 final) |
-| iOS Companion app | **First test** (iPhone 14 iOS 27.0.1, iPad Pro iPadOS 26.7.1): iPad sound OK, volume not draggable; iPhone silent (silent switch, confirmed), no haptics, double volume handle — alpha.7 re-test: silent switch, volume, Tile play fixed; haptics still silent on the iPhone (card sends the same external-bus message as HA, cause on the device/app side, under investigation); recovery after YouTube and Diagnostics fixed in alpha.8; **alpha.8/alpha.9: all passed** (see "iOS results") |
+| Android Companion app | **Phone tests** (Android phone, 2026-10-20): alpha.1 audio and vibration work (vibration needs the phone out of the system "Mute" mode); alpha.2 re-test confirmed its fixes and asked for the changes in alpha.3 (below); alpha.3/alpha.4 re-test passed except the requests done in alpha.5 (below); alpha.5 re-test: Tile play and compact card OK, three requests done in alpha.6 (below); alpha.6 onwards: all passed (alpha.9 final) |
+| iOS Companion app | **First test** (iPhone with iOS 27.0.1, iPad with iPadOS 26.7.1): iPad sound OK, volume not draggable; iPhone silent (silent switch, confirmed), no haptics, double volume handle — alpha.7 re-test: silent switch, volume, Tile play fixed; haptics still silent on the iPhone (card sends the same external-bus message as HA, cause on the device/app side, under investigation); recovery after YouTube and Diagnostics fixed in alpha.8; **alpha.8/alpha.9: all passed** (see "iOS results") |
 | Audio timing, accessibility | **Not tested** — needs real devices |
 
 ### iOS results (summary)
 
-| Item | iPhone 14 (iOS 27.0.1) | iPad Pro (iPadOS 26.7.1) |
+| Item | iPhone (iOS 27.0.1) | iPad (iPadOS 26.7.1) |
 | --- | --- | --- |
 | Sound | Works, also with the ring/silent switch on ("playback" audio session, alpha.7) | Works |
 | Haptics | Work through the Companion app once iOS haptic feedback is enabled (Settings → Sounds & Haptics) | No haptic engine (expected) |
@@ -37,8 +37,8 @@ the test page ~40 s after the first load in a fresh profile (now disabled in the
 
 Everything passed on the iPhone; haptics needed iOS haptic feedback turned on. alpha.9 changes
 loudness (−1 dBFS) and puts Diagnostics behind a toggle; browser checks were not run for it
-(host swap at 72 %, planned after the production restart). beta.1 adds the automatic card
-resource (pytest, and verified on ha-dev: the existing resource updated in place).
+(planned for a later run). beta.1 adds the automatic card
+resource (pytest, and verified on a test instance: the existing resource updated in place).
 
 ### iOS re-test of alpha.7
 
@@ -49,27 +49,27 @@ stopped YouTube but the metronome stayed silent until YouTube was killed.
 
 ### First iOS test (alpha.6)
 
-iPad Pro: sound works; no haptics (no haptic engine, expected); other apps' audio or leaving
-HA stops it (expected); the volume handle cannot be dragged. iPhone 14: no sound (the silent
+iPad: sound works; no haptics (no haptic engine, expected); other apps' audio or leaving
+HA stops it (expected); the volume handle cannot be dragged. iPhone: no sound (the silent
 switch; sound works with it off) and no haptics even with sound; the volume bar shows a second
 thin handle (the native WebKit range thumb). Fixed in alpha.7, haptics root cause still open
 (see README → iPhone and iPad; the next test reads Advanced → Diagnostics).
 
-### Owner's Android re-test of alpha.5
+### Android re-test of alpha.5
 
 Requests, done in alpha.6: "in expanded view a lot space is wasted at the top" (and the timer
 arc looked cut off at the dialog's bottom); "Metronome should have a new state when counting
 in"; "the bpm and timer bars should be only adjustable via dragging handle and not by tapping
 on the bar, to avoid accidental adjustment".
 
-### Owner's Android re-test of alpha.3/alpha.4
+### Android re-test of alpha.3/alpha.4
 
 Passed apart from these requests, done in alpha.5: "metronome can't be played from the tile
 card, if not activated before"; compact view should look like the Tile card, with an inline
 option for the first button row; the BPM number should pulse and glow while active; no
 maximize button, tapping the card should open it.
 
-### Owner's Android re-test of alpha.2 (Galaxy S21 Ultra, Companion app, ha-dev)
+### Android re-test of alpha.2 (Companion app, test instance)
 
 Confirmed fixed: dragging a dial no longer scrolls the page; BPM/timer input focus box
 width; native `media_player` play works reliably (selected output survives hide/reconnect);
@@ -85,7 +85,8 @@ Advanced; timer fields should follow the handle while dragging, like BPM.
 
 `tests/` uses pytest-homeassistant-custom-component 0.13.372 (= HA 2026.10.1, Python 3.14)
 with frozen time (`freezer` + `async_fire_time_changed`) and real websocket clients
-(`hass_ws_client`). Run on the development Pi as
+(`hass_ws_client`). Run as (the `taskset`/`nice`/`ionice` prefix only keeps a small
+development machine responsive; it is optional)
 
 ```sh
 taskset -c 3 nice -n 19 ionice -c3 .venv/bin/python -m pytest -q -p no:cacheprovider
@@ -126,15 +127,15 @@ Covered from the list below:
   owner; arm expires; another user's gesture is ignored; automations (no user) unchanged;
   helpful error without any owner; a paused session resumes on its owner; arming without a
   subscription does nothing.
-- `output_user` in the snapshot names the HA user whose page holds the output, follows a
-  hand-off and clears on release; it is not an entity attribute.
+- The snapshot does not name the HA user whose page holds the output (other users only see
+  `output_ready`); hand-off and release update `output_ready` / `is_owner`.
 - Static module: every frontend file is served with a JavaScript content type, nothing outside
   `frontend/` is reachable.
 
 Not covered by pytest: wall-clock jumps (NTP corrections), timezone/DST display (frontend),
 anonymous websocket transport (rejected by HA itself before any metronome code runs).
 
-### Live check on ha-dev (HA 2026.10.2, Docker on the Pi)
+### Live check on a test instance (HA 2026.10.2)
 
 - Both instances ("Metronome", "Practice") created through the REST config-flow API, 18
   entities with the expected ids and states.
@@ -148,7 +149,7 @@ anonymous websocket transport (rejected by HA itself before any metronome code r
   event and session id, lease expiry ~12 s after the client stopped heartbeating
   (`interrupted`), hand-off while idle, stale and foreign subscription ids rejected, second
   instance independent, owner disconnect interrupts immediately, unsubscribe releases output.
-- Settings changed right before `docker restart ha-dev` were restored (the delayed save is
+- Settings changed right before restarting the test instance were restored (the delayed save is
   flushed at shutdown); after the restart every instance was idle without an owner.
 - HA log: no errors or warnings from the integration (only HA's standard custom-integration
   notice).
@@ -162,8 +163,8 @@ anonymous websocket transport (rejected by HA itself before any metronome code r
 
 ### Browser checks against a test instance (`checks/cdp/`)
 
-Chrome DevTools scripts that drive the real card in headless Chromium against a running HA
-(ha-dev). Start `chromium --headless=new --remote-debugging-port=9333 --mute-audio`, then
+Chrome DevTools scripts that drive the real card in headless Chromium against a running test
+HA instance. Start `chromium --headless=new --remote-debugging-port=9333 --mute-audio`, then
 `METRONOME_TOKEN_FILE=<token file> python checks/cdp/<script>.py` (needs `aiohttp`). They
 bypass HA's service worker and the HTTP cache. Results for alpha.2 (Chromium 155, 360 px),
 re-run for alpha.3 where noted:

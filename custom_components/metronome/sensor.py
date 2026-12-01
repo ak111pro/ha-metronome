@@ -15,7 +15,7 @@ class FinishSensor(MetronomeEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator):
-        super().__init__(coordinator, "finish", "Expected finish", "mdi:clock-end")
+        super().__init__(coordinator, "finish")
 
     @property
     def native_value(self):

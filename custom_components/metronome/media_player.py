@@ -16,8 +16,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 
 class MetronomePlayer(MetronomeEntity, MediaPlayerEntity):
+    _attr_name = None  # the device name, e.g. "Metronome"
+
     def __init__(self, coordinator):
-        super().__init__(coordinator, "player", None, "mdi:metronome")
+        super().__init__(coordinator, "player")
 
     @property
     def supported_features(self):
