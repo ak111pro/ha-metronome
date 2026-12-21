@@ -48,3 +48,5 @@ jobs:
         run: for f in custom_components/metronome/frontend/*.js; do node --check "$f"; done
       - name: Frontend helper checks
         run: node checks/check_frontend.mjs
+      - name: Player checks
+        run: node checks/check_player.mjs

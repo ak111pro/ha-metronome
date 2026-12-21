@@ -249,6 +249,7 @@ export class MetronomeCard extends HTMLElement {
 
   handleChange(event) {
     const input = event.target;
+    if (input.matches(".bpm") && input.value === "") return;  // focusout restores the number
     if (input.matches(".bpm,.bpm-range")) this.patch({bpm: clamp(Math.round(Number(input.value)),1,200)});
     if (input.matches(".timer-range")) this.patch({duration: clamp(Math.round(Number(input.value)),5,120)});
     if (input.dataset.field != null) {

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- After a Home Assistant restart an open page connects to the metronome again by itself; before,
+  the card could stay dead until the page was reloaded.
+- iPhone: Play from a Tile, more-info or an automation after unlocking the phone sounds with the
+  ring/silent switch on silent, like Start on the card.
+- A page that loses the output to another device stops its heartbeat, idle audio and playback
+  session, and does not take the output back when the other device releases it.
+- With several metronomes on one page, replacing a stuck audio context at Start no longer leaves
+  the others silent.
+- Clearing the BPM field and leaving it keeps the tempo instead of setting 1 BPM.
+- The setup dialog no longer asks to add the dashboard resource by hand (it is automatic).
+
 ## 0.1.2 (2026-12-01)
 
 Review cleanup. Entity ids, unique ids and select option values are unchanged.

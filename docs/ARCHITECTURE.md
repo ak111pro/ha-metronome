@@ -29,7 +29,7 @@ The audio owner also checks the deadline locally so network delivery latency doe
 
 ## Output lease and interruption
 
-Start resumes Web Audio during a user gesture, then claims output and requests playback. The subscription must already exist before a claim succeeds. Another client cannot claim while this session is active or paused; it must first stop the session. Claiming while idle moves output.
+Start resumes Web Audio during a user gesture, then claims output and requests playback. The subscription must already exist before a claim succeeds. Another client cannot claim while this session is active or paused; it must first stop the session. Claiming while idle moves output; the previous page then stops its heartbeat and idle audio and does not select itself again until it is tapped.
 
 The foreground owner sends a heartbeat every 3 seconds. HA checks for a 12-second expiry every 3 seconds, so an unreported disappearance is normally detected in 12–15 seconds. Visibility changes, pagehide, websocket disconnect and audio suspension silence the local engine immediately and request release. On release/expiry/disconnect, HA transitions an active or paused session to idle with an `interrupted` event. Settings persist; playing state and output ownership never restore after HA restart.
 
@@ -57,7 +57,7 @@ Actions: `configure`, `start`, `pause`, `stop`, `claim`, `heartbeat`, `release`.
 
 Settings live in HA Store under `metronome.<entry_id>`, delayed by one second to coalesce edits and explicitly saved on unload. Entry deletion removes that store. Entity IDs use config-entry-based unique IDs. The frontend directory alone is served under `/metronome`; no storage files are exposed.
 
-Only the initial module is registered as a dashboard resource (automatically in storage mode, see `resource.py`). Relative module imports are included in the integration directory. No external JS, fonts or audio files are fetched. Reload the frontend after an integration reload; automatic subscription reattachment following config-entry unload/reload is a follow-up task. Registry objects are page-lived, so deliberate unloading/re-adding an instance also requires a frontend refresh.
+Only the initial module is registered as a dashboard resource (automatically in storage mode, see `resource.py`). Relative module imports are included in the integration directory. No external JS, fonts or audio files are fetched. After a websocket reconnect, including a Home Assistant restart, the player subscribes again by itself: HA answers websocket commands before this integration is loaded, so a rejected subscription is retried every 3 seconds as soon as the media player entity is available. Reload the frontend after reloading only the integration; subscription reattachment following a config-entry unload/reload without a disconnect is a follow-up task. Registry objects are page-lived, so deliberate unloading/re-adding an instance also requires a frontend refresh.
 
 The manifest carries the repository links and codeowner and passes hassfest 2026.10.1; `hacs.json` sets the minimum HA version to 2026.10.1. The HA 2026.10.1 source uses `probatio` for schemas; this package targets that API and does not promise backward compatibility.
 
