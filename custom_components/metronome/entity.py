@@ -13,7 +13,7 @@ class MetronomeEntity(Entity):
     def __init__(self, coordinator, key):
         self.coordinator = coordinator
         self.key = key
-        # Names and icons come from strings.json / icons.json via the translation key;
+        # Names and icons come from translations/en.json / icons.json via the translation key;
         # the unique id (and so existing entity ids) is unchanged.
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{key}"
         self._attr_translation_key = key

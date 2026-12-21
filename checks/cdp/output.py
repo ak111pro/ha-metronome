@@ -1,7 +1,7 @@
 """Output group in Advanced (no device line under the title any more).
 
 Two pages of the same HA user: page A selects itself with "Play on this device" (no
-Start), page B then shows "Another device (<user>)" with the button enabled; while A plays,
+Start), page B then shows "Another device" with the button enabled; while A plays,
 B's button is disabled with a hint and B's compact card says "on another device"; after
 Stop, B takes over and A shows "Another device". Leaves both pages closed (output released).
 python output.py [out-dir]
@@ -50,7 +50,6 @@ async def main():
         await a.js(f"{FULL}.player.action('configure', {{timer_enabled: false, count_in: 0}})")
         await a.js(CLICK + "('[data-action=advanced]')", gesture=True)
         await a.idle(1)
-        user = await a.js("document.querySelector('home-assistant').hass.user.name")
         first = await a.js(READ)
         expect("title only, centred", first, deviceLine=False, titleAlign="center")
         expect(
@@ -78,7 +77,7 @@ async def main():
         expect(
             "B sees A",
             await b.js(READ),
-            output=f"Another device ({user})",
+            output="Another device",
             button="enabled",
             owner=False,
         )
@@ -89,7 +88,7 @@ async def main():
         expect(
             "B while A plays",
             await b.js(READ),
-            output=f"Another device ({user})",
+            output="Another device",
             button="disabled",
             note="Stop the session to move playback to this device.",
             state="playing",
@@ -120,7 +119,7 @@ async def main():
         expect(
             "A sees B",
             await a.js(READ),
-            output=f"Another device ({user})",
+            output="Another device",
             button="enabled",
             owner=False,
         )

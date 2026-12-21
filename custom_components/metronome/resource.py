@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from urllib.parse import urlsplit
 
+from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, VERSION
@@ -19,14 +20,6 @@ _LOGGER = logging.getLogger(__name__)
 CARD_PATH = "/metronome/metronome-card.js"
 CARD_URL = f"{CARD_PATH}?v={VERSION}"
 DONE = f"{DOMAIN}_resource_done"
-
-
-def _lovelace(hass: HomeAssistant):
-    try:
-        from homeassistant.components.lovelace.const import LOVELACE_DATA  # noqa: PLC0415
-    except ImportError:  # pragma: no cover - lovelace is part of every HA install
-        return None
-    return hass.data.get(LOVELACE_DATA)
 
 
 def _ours(resources) -> list[dict]:
@@ -39,7 +32,7 @@ async def async_register_card(hass: HomeAssistant) -> None:
     if hass.data.get(DONE):
         return
     hass.data[DONE] = True
-    lovelace = _lovelace(hass)
+    lovelace = hass.data.get(LOVELACE_DATA)
     if lovelace is None:
         _LOGGER.debug("Dashboards not loaded; card resource not registered")
         return
@@ -66,7 +59,7 @@ async def async_unregister_card(hass: HomeAssistant) -> None:
     """Remove our resource when the last Metronome entry is removed (the card cannot work
     without one). Re-adding an entry registers it again."""
     hass.data.pop(DONE, None)
-    lovelace = _lovelace(hass)
+    lovelace = hass.data.get(LOVELACE_DATA)
     if lovelace is None or lovelace.resource_mode != "storage":
         return
     resources = lovelace.resources

@@ -19,7 +19,7 @@ beat_position = anchor_beat + (now - anchor_at) * BPM / 60
 beat_time(n) = anchor_at + (n - anchor_beat) * 60 / BPM
 ```
 
-A start includes a 200ms delivery lead. Negative integer beats are the count-in; zero is the first exercise beat. The timer begins at beat zero. For 6/8, there are two beats per bar and each represents a dotted quarter; there are no eighth-note subdivisions in this alpha.
+A start includes a 200ms delivery lead. Negative integer beats are the count-in; zero is the first exercise beat. The timer begins at beat zero. For 6/8, there are two beats per bar and each represents a dotted quarter; there are no eighth-note subdivisions.
 
 The frontend estimates server time from control-request round trips, converts the anchor to `AudioContext.currentTime`, and schedules up to 100ms ahead on a 25ms polling interval. Sound synthesis uses oscillators and short gain envelopes. Main-thread timers trigger visual/haptic feedback, not the audio beats themselves. A stall skips missed beats instead of playing a catch-up burst. This is not sample-accurate synchronization with another device.
 
@@ -57,7 +57,7 @@ Actions: `configure`, `start`, `pause`, `stop`, `claim`, `heartbeat`, `release`.
 
 Settings live in HA Store under `metronome.<entry_id>`, delayed by one second to coalesce edits and explicitly saved on unload. Entry deletion removes that store. Entity IDs use config-entry-based unique IDs. The frontend directory alone is served under `/metronome`; no storage files are exposed.
 
-Only the initial module is manually registered as a dashboard resource. Relative module imports are included in the integration directory. No external JS, fonts or audio files are fetched. Reload the frontend after an integration reload; automatic subscription reattachment following config-entry unload/reload is a follow-up task. Registry objects are page-lived, so deliberate unloading/re-adding an instance also requires a frontend refresh in this alpha.
+Only the initial module is registered as a dashboard resource (automatically in storage mode, see `resource.py`). Relative module imports are included in the integration directory. No external JS, fonts or audio files are fetched. Reload the frontend after an integration reload; automatic subscription reattachment following config-entry unload/reload is a follow-up task. Registry objects are page-lived, so deliberate unloading/re-adding an instance also requires a frontend refresh.
 
 The manifest carries the repository links and codeowner and passes hassfest 2026.10.1; `hacs.json` sets the minimum HA version to 2026.10.1. The HA 2026.10.1 source uses `probatio` for schemas; this package targets that API and does not promise backward compatibility.
 

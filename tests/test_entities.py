@@ -72,7 +72,7 @@ async def test_initial_states(hass: HomeAssistant, loaded) -> None:
 
 
 async def test_translated_names_and_service_device(hass: HomeAssistant, loaded) -> None:
-    """Names come from strings.json (same English names and entity ids as before 0.1.2)."""
+    """Names come from translations/en.json (same English names and entity ids as before 0.1.2)."""
     names = {
         "number.metronome_tempo": "Metronome Tempo",
         "number.metronome_timer_duration": "Metronome Timer duration",
