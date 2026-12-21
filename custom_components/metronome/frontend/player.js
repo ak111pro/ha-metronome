@@ -32,7 +32,10 @@ export function audioContext() {
  * battery suspend) is resumed as before. Players rebind their gain to the new context. */
 export function freshAudioInGesture(reason) {
   const old = shared.ctx;
-  if (old && !["interrupted", "closed"].includes(old.state)) return audioContext();
+  return old && !["interrupted", "closed"].includes(old.state) ? audioContext() : replaceContext(reason);
+}
+function replaceContext(reason) {
+  const old = shared.ctx;
   if (old) {
     noteError(`context ${old.state} after ${reason}: replaced`);
     try { old.close().catch(() => {}); } catch (_) { /* already closed */ }
@@ -141,17 +144,12 @@ class Player extends EventTarget {
     this.lastFinished = null;
     this.error = "";
     shared.players.add(this);
-    this.ready = new Promise((resolve, reject) => {
-      this.resolveReady = resolve;
-      connection.subscribeMessage(state => this.receive(state), {
-        type: "metronome/subscribe", entity_id: entity,
-      }).then(unsub => { this.unsubscribe = unsub; }).catch(error => {
-        this.fail(error); reject(error);
-      });
-    });
-    // An unselected browser can render state without becoming an audio output.
-    this.ready.catch(() => {});
+    // Pending until the first successful subscription.
+    this.ready = new Promise(resolve => { this.resolveReady = resolve; });
+    this.subscribe();
     this.heartbeat = setInterval(() => {
+      // Retry a rejected subscription once the entity is available (not for a wrong entity).
+      if (this.failed && standby().includes(this)) this.subscribe();
       if (this.subscription != null && this.readyForAudio && !document.hidden) {
         this.send("heartbeat").catch(error => this.interrupt(error, "notice"));
       }
@@ -161,11 +159,41 @@ class Player extends EventTarget {
       else this.rearm();
     });
     window.addEventListener("pagehide", () => this.interrupt());
-    connection.addEventListener("disconnected", () => this.interrupt("Connection lost. Tap Start to reconnect audio.", "notice"));
+    connection.addEventListener("disconnected", () => {
+      this.subscribing = null;
+      this.interrupt("Connection lost. Tap Start to reconnect audio.", "notice");
+    });
     // Back online: a connection notice is history (it stays in the diagnostics).
     connection.addEventListener("ready", () => {
+      this.subscribe();
       if (this.errorKind === "notice" && !this.error.startsWith("No sound")) { this.error = ""; this.emit("change", this.state); }
     });
+  }
+
+  /* HA answers websocket commands before this integration is loaded, so right after a restart
+   * the subscription is rejected. The websocket library resubscribes only once and drops that
+   * error; so its resubscribe is off, and this runs on every "ready" and is retried by the
+   * heartbeat. One attempt at a time and none while offline ("ready" follows): two live
+   * subscriptions would report different owners. */
+  async subscribe() {
+    if (this.subscribing || this.connection.connected === false) return;
+    const attempt = this.subscribing = {};
+    let error;
+    try {
+      await this.connection.subscribeMessage(state => this.receive(state), {
+        type: "metronome/subscribe", entity_id: this.entity,
+      }, {resubscribe: false});
+    } catch (err) { error = err; }
+    if (this.subscribing !== attempt) return;  // the connection closed meanwhile
+    this.subscribing = null;
+    if (error) {
+      this.failed = true;
+      this.fail(error, "notice");  // transient: retried by the heartbeat
+    } else if (this.failed) {
+      this.failed = false;
+      this.error = "";
+      this.emit("change", this.state);
+    }
   }
 
   now() { return performance.now() / 1000 + this.serverOffset; }
@@ -217,13 +245,24 @@ class Player extends EventTarget {
       if (this.audio.state !== "running") withTimeout(this.audio.resume(), 1500).then(() => this.checkAudio());
       this.report();
     }
+    // Another page took the output, or this page's lease expired: stop the heartbeat and let
+    // the idle audio and playback session end. After a take-over the page stays unselected
+    // until the next tap; an expired lease is re-selected below.
+    if (previous?.is_owner && !state.is_owner && this.readyForAudio && !this.rearming) {
+      this.readyForAudio = false;
+      if (state.output_ready) this.armed = false;
+      scheduleSuspend();
+    }
     this.updateGain();
     const timeline = `${state.session_id}/${state.anchor_at}/${state.settings.bpm}/${state.state}/${state.is_owner}`;
     if (timeline !== this.timeline) {
       this.timeline = timeline;
       const preserveChime = state.is_owner && state.state === "idle" && state.last_event === "finished" && this.lastFinished === state.session_id;
       this.silence(!preserveChime);
-      if (state.state === "playing" && state.is_owner && this.readyForAudio && !document.hidden) this.schedule();
+      if (state.state === "playing" && state.is_owner && this.readyForAudio && !document.hidden) {
+        playbackSession(true);  // hiding the page set it back to "auto"
+        this.schedule();
+      }
     }
     if (previous?.state === "playing" && state.state === "idle" && state.last_event === "finished" && state.is_owner) this.finished();
     if (state.is_owner && !this.readyForAudio && !this.rearming) {
@@ -272,11 +311,7 @@ class Player extends EventTarget {
     // Still not running after the timeout (a dead context that kept reporting "suspended"):
     // one fresh context, still close enough to the tap for WebKit's user activation.
     if (this.audio.state !== "running") {
-      noteError(`context ${this.audio.state} after resume at Start: replaced`);
-      const old = shared.ctx; shared.ctx = null;
-      try { old?.close().catch(() => {}); } catch (_) { /* closed */ }
-      playbackSession(false);
-      this.attachAudio();
+      replaceContext("resume at Start");
       playbackSession(true);
       await withTimeout(this.audio.resume(), 1500);
     }

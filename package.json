@@ -3,5 +3,5 @@
   "version": "0.1.2",
   "private": true,
   "type": "module",
-  "scripts": {"check": "node checks/check_frontend.mjs"}
+  "scripts": {"check": "node checks/check_frontend.mjs && node checks/check_player.mjs"}
 }

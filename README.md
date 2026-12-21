@@ -278,12 +278,13 @@ The backend is Python using HA's APIs. Frontend modules have no build dependenci
 ```sh
 python3 checks/check_model.py
 node checks/check_frontend.mjs
+node checks/check_player.mjs
 pip install -r requirements_test.txt   # Python 3.14
 pytest -q
 ruff check custom_components tests checks && ruff format --check custom_components tests checks
 ```
 
-The two small checks cover pure countdown/state transitions and frontend math. `tests/` runs the integration inside Home Assistant (config flow, lifecycle, entities, countdown with frozen time, websocket ownership and permissions). None of them measure audio accuracy or Companion behavior. Read [TESTING.md](https://github.com/ak111pro/ha-metronome/blob/main/docs/TESTING.md) before relying on it; device results are summarised there. Licensed under the MIT licence (see [LICENSE](https://github.com/ak111pro/ha-metronome/blob/main/LICENSE)).
+The small checks cover pure countdown/state transitions, frontend math and the player's connection and output handling with a fake browser. `tests/` runs the integration inside Home Assistant (config flow, lifecycle, entities, countdown with frozen time, websocket ownership and permissions). None of them measure audio accuracy or Companion behavior. Read [TESTING.md](https://github.com/ak111pro/ha-metronome/blob/main/docs/TESTING.md) before relying on it; device results are summarised there. Licensed under the MIT licence (see [LICENSE](https://github.com/ak111pro/ha-metronome/blob/main/LICENSE)).
 
 ## Credits
 
