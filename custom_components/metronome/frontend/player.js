@@ -47,7 +47,6 @@ export const recentGesture = () => performance.now() - shared.gestureAt < GESTUR
 // resume() can hang on WebKit (e.g. while a call holds the audio session): never wait forever.
 export const withTimeout = (promise, ms) => Promise.race([promise.catch(() => {}), new Promise(resolve => setTimeout(resolve, ms))]);
 shared.lastError ||= "";
-export const lastAudioError = () => shared.lastError;
 function noteError(text) { shared.lastError = `${new Date().toLocaleTimeString()} ${text}`; }
 
 /* iOS: Web Audio in the Companion app's WKWebView uses the "ambient" audio session by default,
@@ -493,9 +492,8 @@ class Player extends EventTarget {
 
   finished() {
     if (!this.readyForAudio || !this.audio || this.lastFinished === this.state.session_id) return;
-    if (this.audio.state !== "running") { this.lastFinished = this.state.session_id; return; }
     this.lastFinished = this.state.session_id;
-    if (this.state.settings.muted) return;
+    if (this.audio.state !== "running" || this.state.settings.muted) return;
     // After the last beat has ended, so the chime never sums with a beat.
     const at = Math.max(this.audio.currentTime, this.lastToneEnd || 0);
     for (const t of TONES.chime) this.tone(at + t.start, t.frequency, t.duration, t.level, true);

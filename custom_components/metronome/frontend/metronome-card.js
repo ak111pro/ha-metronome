@@ -19,8 +19,8 @@ function picker(key) {
 function tile(key, label, glyph) {
   return `<button type="button" class="tile" data-toggle="${key}" aria-pressed="false">${icon(glyph)}<span>${label}</span><small>Off</small></button>`;
 }
-// Full card: Advanced is the fifth square button. The compact card keeps four; its expand
-// control opens the full view (with Advanced) instead of swapping the small card in place.
+// Full card: Advanced is the fifth square button. The compact card keeps four; a tap
+// on the card opens the full view (with Advanced) instead of swapping the small card in place.
 const transport = (advanced = false) => `<div class="transport" role="group" aria-label="Playback and timer">${button("start","Start","play")}${button("stop","Stop","stop")}${button("pause","Pause","pause")}${button("timer","Timer","timer-outline")}${advanced ? button("advanced","Advanced","tune") : ""}</div>`;
 
 export class MetronomeCard extends HTMLElement {

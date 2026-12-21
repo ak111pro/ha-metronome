@@ -60,9 +60,9 @@ export function dialFraction(x, y, inverted = false) {
   const delta = ((inverted ? 225 - a : a - 135) % 360 + 360) % 360;
   return delta <= 270 ? delta / 270 : delta < 315 ? 1 : 0;
 }
-/* Haptics: navigator.vibrate where the browser/WebView has it (Android app and browsers;
- * exact 20/40/70 ms pulses). Otherwise, inside the HA Companion app (iOS has no
- * navigator.vibrate), HA's own "haptic" event, which the frontend forwards to the app.
+/* Haptics: inside the iOS Companion app always HA's own "haptic" event, which the frontend
+ * forwards to the app. Otherwise navigator.vibrate where the browser/WebView has it (Android
+ * app and browsers; exact 20/40/70 ms pulses).
  * The app picks the strength for light/medium/heavy; there is no intensity control. */
 export const HAPTIC_TYPES = {20: "light", 40: "medium", 70: "heavy"};
 /* Every sound peaks at -1 dBFS (0.891) at volume 100 % (the master gain is the volume, 0

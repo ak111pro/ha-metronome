@@ -16,7 +16,7 @@ the test page ~40 s after the first load in a fresh profile (now disabled in the
 | --- | --- |
 | Backend in HA (pytest) | **Verified**: 82 tests, HA 2026.10.1 harness |
 | hassfest 2026.10.1 | **Passes** without warnings (run locally) |
-| HACS action | Not run yet (runs in CI once the repository is public) |
+| HACS action | **Passes** (daily CI run) |
 | Live HA instance (websocket, REST, restart) | **Verified** on a test HA instance (HA 2026.10.2) |
 | Card in a real browser | **Rendered and driven** in headless Chromium 155 (no audible output) |
 | Android Companion app | **Phone tests** (Android phone, 2026-10-20): alpha.1 audio and vibration work (vibration needs the phone out of the system "Mute" mode); alpha.2 re-test confirmed its fixes and asked for the changes in alpha.3 (below); alpha.3/alpha.4 re-test passed except the requests done in alpha.5 (below); alpha.5 re-test: Tile play and compact card OK, three requests done in alpha.6 (below); alpha.6 onwards: all passed (alpha.9 final) |
@@ -180,7 +180,7 @@ re-run for alpha.3 where noted:
 | `editor.py` (alpha.3) | HA's real dashboard editor (edit dashboard → edit card): every option through the actual ha-form controls (switches, dropdowns, typed text) → Save enabled, HA's card config/YAML has it, preview changes; defaults never written; colours (name, hex, rgb, hsl, var(), invalid text rejected with an inline error, cleared = removed); back at defaults the YAML is `type` + `entity`; one change saved for real, dashboard restored | 22/22 (before the fix: Save stayed disabled, config unchanged) |
 | `colours.py` (alpha.3) | Computed colours of a `primary_color: teal` / `secondary_color: "#9c27b0"` card (handle, Tap, dots, pressed Timer = teal; count-in dots and selected timer field = purple) vs a default card (theme colours), light and dark | 0 problems |
 | `timer_text.py` (alpha.3) | Every text line in the timer dial (Range rects; input digits) inside the arc's inner circle (r 133/320 − 2 px) and below the −1/+1 buttons; card widths 264–500 px; 100 % and 130 % text (Android text zoom emulated by scaling all font sizes); 30:00:32, 45 s, longest finish label | 0 of 36 outside (before: 12 of 24, worst 146 px vs 131 px) |
-| `output.py` (alpha.3) | Title only (no device line); Advanced → Output on two pages: No device / This device / Another device (user), Play on this device without Start, disabled while the other page plays, compact line "Active on another device", hand-off | 9/9 |
+| `output.py` (alpha.3) | Title only (no device line); Advanced → Output on two pages: No device / This device / Another device, Play on this device without Start, disabled while the other page plays, compact line "Active on another device", hand-off | 9/9 |
 | `timer_drag.py` (alpha.3) | Timer fields sampled 20 ms after each touch move follow the handle; after release fields = HA value with no flick back; BPM drag for comparison | 20/20 live (before: 0/20), BPM 10/10 |
 | `native_play.py` (alpha.5) | View with only a native Tile: mouse and touch tap on the Tile's Play, and more-info Play after a reload, start audio on a page that never tapped Start (shared AudioContext running, tones scheduled, HA playing, page owner); service call without gesture fails helpfully; idle context suspends ~5 s after a gesture | 9/9 |
 | `compact.py` (alpha.5) | Tile-style compact card at 264–500 px (36 px icon circle, 42 px / 12 px-radius features, nothing outside, no expand button, inline beside the name above 340 px, else bottom); icon/name button opens the dialog by Enter and tap; BPM pulse keyframes per feedback mode, accent stronger, count-in colour, reduced motion without scale; real session from the Tile pulses the number | all pass |
@@ -234,7 +234,3 @@ These checks passed. They use Python 3.11.4 and Node 24.19.0 in the build enviro
 - Volume marker containment at 0%, 1%, 5%, 10%, 50%, 100%. Button height vs slider height. Timer expansion and Tap-to-dots transition.
 - Keyboard range input, +/- controls, menu arrows/Home/End/Escape/Tab, focus-visible, screen reader status/labels, contrast and reduced motion. No focus lost while typing as HA states update.
 - All card-editor options round-trip to YAML. Hiding timer controls does not secretly disable a running timer. Hiding Advanced remains consistent in the expanded dialog.
-
-## Publishing checks
-
-Add automated HA pytest coverage, frontend component/audio-engine tests with deterministic clocks, CI syntax/lint/type checks, actual-device results and a release checklist. Add a real licence, repository/documentation/issue links, codeowners, brand assets and HACS metadata before public distribution. Do not relabel this alpha as stable solely because the small local checks pass.

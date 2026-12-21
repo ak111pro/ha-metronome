@@ -17,8 +17,8 @@ assert.equal(remaining({state:"playing",ends_at:100,remaining:30,settings:{durat
 // Resumed with 20 s left: the 200 ms start lead must not show as extra time.
 assert.equal(remaining({state:"playing",ends_at:100.2,remaining:20,settings:{duration:30}},80.1),20);
 assert.equal(escapeHTML('<img src="x">'),"&lt;img src=&quot;x&quot;&gt;");
-// Haptics: vibrate wins wherever it exists (Android app + browsers), the Companion
-// haptic event only without it (iOS app), nothing in plain iOS Safari.
+// Haptics: the Companion haptic event in the iOS app, otherwise vibrate wherever it exists
+// (Android app + browsers), nothing in plain iOS Safari.
 const vib = {vibrate() {}};
 assert.equal(hapticMode(vib, {externalApp: {}}), "vibrate");
 assert.equal(hapticMode({}, {webkit: {messageHandlers: {externalBus: {}}}}), "companion");

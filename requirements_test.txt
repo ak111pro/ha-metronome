@@ -1,2 +1,4 @@
 # Home Assistant 2026.10.1 test harness (requires Python 3.14)
 pytest-homeassistant-custom-component==0.13.372
+# The harness patches a function that newer habluetooth releases removed; 2026.10.1 ships 7.1.2
+habluetooth==7.1.2
